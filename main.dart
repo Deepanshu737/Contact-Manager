@@ -1,3 +1,4 @@
+import 'package:contact_manager/screen/default.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -15,7 +16,7 @@ void main() {
           surface: const Color.fromARGB(255, 255, 255, 255),
         ),
       ),
-      home: Text(''),
+      home: DefaultScreen(),
     ),
   );
 }
