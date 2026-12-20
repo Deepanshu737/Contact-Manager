@@ -1,20 +1,33 @@
+import 'package:contact_manager/blueprint.dart';
 import 'package:contact_manager/screen/Input.dart';
 import 'package:contact_manager/widgets/card.dart';
 import 'package:material_ui/material_ui.dart';
 
-class DefaultScreen extends StatelessWidget {
+class DefaultScreen extends StatefulWidget {
   const DefaultScreen({super.key});
 
-  void onAdd(BuildContext ctx){
-    Navigator.of(ctx).push(MaterialPageRoute(builder: (ctx)=>InputScreen()));
+  @override
+  State<DefaultScreen> createState() => _DefaultScreenState();
+}
+
+class _DefaultScreenState extends State<DefaultScreen> {
+
+  final List<Blueprint> contact=[];
+  void onAdd()async{
+   final result=await Navigator.of(context).push(MaterialPageRoute(builder: (ctx)=>InputScreen()));
+  
+if(result!=null){
+  setState((){contact.add(result);});
+}
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       bottomSheet: Padding(
         padding: const EdgeInsets.only(left: 300.0, bottom: 30),
         child: ElevatedButton(
-          onPressed: (){onAdd(context);},
+          onPressed: onAdd,
           style: ElevatedButton.styleFrom(
             shape: CircleBorder(),
             padding: EdgeInsets.all(7),
@@ -36,10 +49,7 @@ class DefaultScreen extends StatelessWidget {
       ),
     body:Padding(
       padding: const EdgeInsets.all(20.0),
-      child: ListView(children: [
-        Text('Contacts'),CardWidget(name: 'name')
-
-      ],),
+      child: ListView.builder(itemCount:contact.length,itemBuilder: (ctx,index)=>CardWidget(data:contact[index]))
     ));
   }
 }
