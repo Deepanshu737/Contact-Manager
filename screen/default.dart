@@ -104,7 +104,7 @@ Future<void> _load() async {
           label: TextFormField(
             controller: _searchController,
             onChanged: (name) =>
-                onSearch(), // live search; remove if you want button-only
+                onSearch(), 
             onSaved: (name) => onSearch(),
             decoration: InputDecoration(
               border: InputBorder.none,
