@@ -1,8 +1,10 @@
 import 'package:contact_manager/blueprint.dart';
 import 'package:material_ui/material_ui.dart';
 
+
 class InputScreen extends StatefulWidget {
   const InputScreen({super.key});
+
 
   @override
   State<InputScreen> createState() => _InputScreenState();
