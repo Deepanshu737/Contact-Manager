@@ -3,7 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 
 class InputScreen extends StatefulWidget {
-  const InputScreen({super.key});
+  const InputScreen({this.existing, super.key});
+  final Blueprint? existing;
 
 
   @override
@@ -21,7 +22,7 @@ class _InputScreenState extends State<InputScreen> {
 if(key.currentState!.validate()){
   key.currentState!.save();
     Navigator.of(context).pop(
-     Blueprint(name: enteredName!, number: enteredNumber!)
+      Blueprint(id: widget.existing?.id, name: enteredName!, number: enteredNumber!),
     );
 
 }
