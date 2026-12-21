@@ -2,7 +2,7 @@ import 'package:contact_manager/blueprint.dart';
 import 'package:contact_manager/screen/Input.dart';
 import 'package:contact_manager/widgets/card.dart';
 import 'package:material_ui/material_ui.dart';
-
+import 'package:contact_manager/database/data_storage.dart';
 class DefaultScreen extends StatefulWidget {
   const DefaultScreen({super.key});
 
@@ -12,6 +12,22 @@ class DefaultScreen extends StatefulWidget {
 
 class _DefaultScreenState extends State<DefaultScreen> {
   final List<Blueprint> contact = [];
+
+  @override
+void initState() {
+  super.initState();
+  _load();
+}
+
+Future<void> _load() async {
+  final data = await DataStorage.instance.getAll();
+  if (!mounted) return;
+  setState(() {
+    contact
+      ..clear()
+      ..addAll(data);
+  });
+}
   final TextEditingController _searchController = TextEditingController();
   String name = '';
   @override
@@ -21,15 +37,22 @@ class _DefaultScreenState extends State<DefaultScreen> {
   }
 
   void onAdd() async {
-    final result = await Navigator.of(context)
-        .push(MaterialPageRoute(builder: (ctx) => InputScreen()));
+  final result = await Navigator.of(context)
+      .push<Blueprint>(MaterialPageRoute(builder: (ctx) => InputScreen()));
 
-    if (result != null) {
-      setState(() {
-        contact.add(result);
-      });
+  if (result != null) {
+    try {
+      await DataStorage.instance.insert(result);
+      await _load();
+    } catch (e, st) {
+      debugPrint('DB ERROR: $e\n$st');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Save failed: $e')));
     }
   }
+}
+
 
   void onSearch() {
     setState(() {
@@ -37,24 +60,21 @@ class _DefaultScreenState extends State<DefaultScreen> {
     });
   }
 
-  void onDelete(Blueprint item) {
-    setState(() {
-      contact.remove(item);
-    });
+  void onDelete(Blueprint item) async {
+  if (item.id == null) return;
+  await DataStorage.instance.delete(item.id!);
+  await _load();
+}
+ void onEdit(Blueprint item) async {
+  final result = await Navigator.of(context).push<Blueprint>(
+    MaterialPageRoute(builder: (ctx) => InputScreen(existing: item)),
+  );
+
+  if (result != null) {
+    await DataStorage.instance.update(result);
+    await _load();
   }
-
-  void onEdit(Blueprint item) async {
-    final result = await Navigator.of(context)
-        .push(MaterialPageRoute(builder: (ctx) => InputScreen()));
-
-    if (result != null) {
-      setState(() {
-        final i = contact.indexOf(item);
-        if (i != -1) contact[i] = result;
-      });
-    }
-  }
-
+}
   List<Blueprint> get filtered {
     if (name.isEmpty) return contact;
     return contact
@@ -96,7 +116,7 @@ class _DefaultScreenState extends State<DefaultScreen> {
       body: Padding(
         padding: const EdgeInsets.all(20.0),
         child: contact.isEmpty
-            ? const Center(child: Text('Not Found !'))
+            ? const Center(child: Text('No contacts yet !'))
             : ListView.builder(
                 itemCount: contact.length,
                 itemBuilder: (ctx, index) => CardWidget(
